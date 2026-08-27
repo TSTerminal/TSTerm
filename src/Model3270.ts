@@ -5582,7 +5582,7 @@ interface EbcdicUnicodePair {
     unicodeChar:number;
 }
 
-class Renderer3270 extends PagedRenderer {  // Minified as Ya
+export class Renderer3270 extends PagedRenderer {  // Minified as Ya
     Jl:number; // a fallback color
 
     // the following is probably a list of 3270 extended colors (pink, turquoise and friends)
