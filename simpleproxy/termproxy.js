@@ -197,6 +197,9 @@ class TerminalWebsocketProxy {
 	this.hostConnected = false;
 	this.clientIP = clientIP;
 	this.logger = context.logger;
+	/* Seconds of idle before TCP keep-alive probes on the host socket; absent means none.
+	   Some networks (WSL mirrored mode) drop an idle connection's inbound packets. */
+	this.hostKeepAliveSeconds = context.hostKeepAliveSeconds;
 	this.bufferedHostMessages = []; //while awaiting certificate verification
 	this.ws = websocket;
 	if (messageConfig
@@ -615,6 +618,9 @@ class TerminalWebsocketProxy {
 		    //TODO SSH also needs trusted hosts file. How can I get the SSH certificate?
 		    incrementCounters(t);
 		    
+		    if (Number.isInteger(t.hostKeepAliveSeconds) && t.hostKeepAliveSeconds > 0) {
+			t.hostSocket.setKeepAlive(true, t.hostKeepAliveSeconds * 1000);
+		    }
 		    t.hostSocket.on('error',errorHandler);
 		    
 		    t.hostSocket.on('data', function(data) {
